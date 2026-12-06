@@ -15,12 +15,12 @@ Additions to SillyTavern's interface:
 ## Requirements
 
 - SillyTavern 1.19 or newer.
-- The **Extension Framework** extension (`SillyTavern-Framework`), version 2.x, for its windows, settings, notifications, cover prompts and pictures. Without it, UI Additions doesn't start, and its drawer says what to install.
+- The **[Extension Framework](https://github.com/FaraC-Creations/SillyTavern-Framework)** extension (`SillyTavern-Framework`), version 2.x, for its windows, settings, notifications, cover prompts and pictures. Without it, UI Additions doesn't start, and its drawer says what to install.
 - Optional: SillyTavern's **Image Generation** extension (for generated covers) and **TTS** extension (for the player bar).
 
 ## Install
 
-1. Install the **Extension Framework** first.
+1. Install the **[Extension Framework](https://github.com/FaraC-Creations/SillyTavern-Framework)** first.
 2. In SillyTavern, open **Extensions → Install extension** and paste this repository's URL. Or copy the `SillyTavern-UIAdditions` folder into `SillyTavern/data/<your-user>/extensions/` or `SillyTavern/public/scripts/extensions/third-party/` (the folder must contain `manifest.json` directly).
 3. Reload SillyTavern.
 
