@@ -1,0 +1,2183 @@
+/*
+ * UI Additions panels. Shared look is on .uia-panel; group panel parts use
+ * gto-*, lorebook panel parts use ulb-*.
+ *
+ * Sizes are in em so the whole panel follows --gto-scale (the "Panel size"
+ * setting). At 100% the panel is about 280px wide.
+ */
+.uia-panel {
+    --gto-scale: 1;
+    --gto-danger: #d9534f;
+    position: fixed;
+    z-index: 3000;
+    font-size: calc(var(--mainFontSize, 15px) * 0.95 * var(--gto-scale));
+    width: 19.75em;
+    max-width: calc(100vw - 8px);
+    max-height: calc(100vh - 16px);
+    display: flex;
+    flex-direction: column;
+    background-color: var(--SmartThemeBlurTintColor);
+    backdrop-filter: blur(var(--SmartThemeBlurStrength, 10px));
+    -webkit-backdrop-filter: blur(var(--SmartThemeBlurStrength, 10px));
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 0.7em;
+    box-shadow: 0 0.3em 1.25em var(--SmartThemeShadowColor, rgba(0, 0, 0, 0.5));
+    color: var(--SmartThemeBodyColor);
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.uia-panel.uia-front {
+    z-index: 3001;
+}
+
+.uia-panel.gto-moving {
+    opacity: 0.85;
+}
+
+/* --- Header ------------------------------------------------------------- */
+
+.uia-panel .gto-header {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.4em 0.5em;
+    cursor: move;
+    touch-action: none;
+    border-bottom: 1px solid var(--SmartThemeBorderColor);
+}
+
+.uia-panel.gto-collapsed .gto-header {
+    border-bottom: none;
+}
+
+.uia-panel .gto-title-text {
+    font-weight: bold;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.uia-panel .gto-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font: inherit;
+    font-size: 0.8em;
+    line-height: 1.3;
+    padding: 0.15em 0.55em;
+    border-radius: 0.8em;
+    border: 1px solid var(--SmartThemeBorderColor);
+    background: transparent;
+    color: var(--warning, #e0a030);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.uia-panel .gto-mode.gto-mode-ok {
+    color: inherit;
+}
+
+.uia-panel .gto-mode:hover,
+.uia-panel .gto-mode:focus-visible,
+.uia-panel .gto-mode[aria-expanded="true"] {
+    background-color: var(--SmartThemeChatTintColor, rgba(255, 255, 255, 0.08));
+}
+
+.uia-panel .gto-mode-caret {
+    font-size: 0.85em;
+    opacity: 0.7;
+}
+
+.uia-panel .gto-icon-btn {
+    background: none;
+    border: none;
+    color: inherit;
+    padding: 0.3em;
+    cursor: pointer;
+    opacity: 0.7;
+    font-size: 1em;
+    line-height: 1;
+}
+
+.uia-panel .gto-icon-btn:hover:not(:disabled),
+.uia-panel .gto-icon-btn:focus-visible {
+    opacity: 1;
+}
+
+.uia-panel .gto-icon-btn:disabled {
+    opacity: 0.25;
+    cursor: default;
+}
+
+/* --- Strategy menu ------------------------------------------------------ */
+
+/* Drop-down menus of the panels float over the page (see placeFloatingMenu). */
+.uia-floating-menu {
+    position: fixed;
+    z-index: 4000;
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    min-width: 12em;
+    max-width: min(22em, calc(100vw - 8px));
+    max-height: calc(100vh - 8px);
+    overflow-y: auto;
+    padding: 0.25em;
+    color: var(--SmartThemeBodyColor);
+    font-family: var(--mainFontFamily, inherit);
+    background-color: var(--SmartThemeBlurTintColor);
+    backdrop-filter: blur(var(--SmartThemeBlurStrength, 10px));
+    -webkit-backdrop-filter: blur(var(--SmartThemeBlurStrength, 10px));
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 0.5em;
+    box-shadow: 0 0.3em 1em var(--SmartThemeShadowColor, rgba(0, 0, 0, 0.5));
+}
+
+.uia-floating-menu[hidden] {
+    display: none;
+}
+
+.uia-floating-menu .gto-mode-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5em;
+    width: 100%;
+    padding: 0.4em 0.5em;
+    border: none;
+    border-radius: 0.35em;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.uia-floating-menu .gto-mode-option:hover,
+.uia-floating-menu .gto-mode-option:focus-visible {
+    background-color: var(--SmartThemeChatTintColor, rgba(255, 255, 255, 0.08));
+    outline: none;
+}
+
+.uia-floating-menu .gto-mode-check {
+    width: 1em;
+    flex-shrink: 0;
+    padding-top: 0.15em;
+    color: var(--SmartThemeQuoteColor, #e18a24);
+}
+
+.uia-floating-menu .gto-mode-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.uia-floating-menu .gto-mode-name {
+    font-weight: bold;
+}
+
+.uia-floating-menu .gto-mode-desc {
+    font-size: 0.85em;
+    opacity: 0.75;
+}
+
+/* --- Member list -------------------------------------------------------- */
+
+.uia-panel .gto-body {
+    overflow-y: auto;
+    padding: 0.3em;
+}
+
+.uia-panel.gto-collapsed .gto-body {
+    display: none;
+}
+
+.uia-panel .gto-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.uia-panel .gto-member {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.25em;
+    border-radius: 0.4em;
+    border: 1px solid transparent;
+}
+
+.uia-panel .gto-member + .gto-member {
+    margin-top: 0.15em;
+}
+
+.uia-panel .gto-member.gto-dragging {
+    background-color: var(--SmartThemeChatTintColor, rgba(255, 255, 255, 0.08));
+    border-color: var(--SmartThemeBorderColor);
+    box-shadow: 0 0.15em 0.55em var(--SmartThemeShadowColor, rgba(0, 0, 0, 0.4));
+}
+
+.uia-panel .gto-member.gto-speaking {
+    border-color: var(--SmartThemeQuoteColor, #e18a24);
+    box-shadow: inset 0 0 0 1px var(--SmartThemeQuoteColor, #e18a24);
+}
+
+.uia-panel .gto-member.gto-disabled .gto-avatar,
+.uia-panel .gto-member.gto-disabled .gto-name,
+.uia-panel .gto-member.gto-disabled .gto-pos {
+    opacity: 0.4;
+}
+
+.uia-panel .gto-member.gto-disabled .gto-avatar {
+    filter: grayscale(100%);
+}
+
+.uia-panel .gto-member.gto-missing .gto-name {
+    font-style: italic;
+}
+
+.uia-panel .gto-handle {
+    cursor: grab;
+    touch-action: none;
+    opacity: 0.5;
+    padding: 0.3em 0.15em;
+}
+
+.uia-panel .gto-handle:hover,
+.uia-panel .gto-handle:focus-visible {
+    opacity: 1;
+}
+
+.uia-panel .gto-member.gto-dragging .gto-handle {
+    cursor: grabbing;
+}
+
+.uia-panel .gto-pos {
+    width: 1.3em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+}
+
+.uia-panel .gto-avatar,
+.gto-picker .gto-avatar {
+    width: 2.25em;
+    height: 2.25em;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.uia-panel .gto-name,
+.gto-picker .gto-name {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.uia-panel .gto-toggle {
+    font-size: 1.3em;
+    padding: 0.15em 0.2em;
+}
+
+.uia-panel .gto-toggle.fa-toggle-on {
+    opacity: 1;
+    color: var(--SmartThemeQuoteColor, #e18a24);
+}
+
+.uia-panel .gto-remove {
+    color: var(--gto-danger);
+    opacity: 0.6;
+    font-size: 0.95em;
+    padding: 0.3em 0.25em;
+}
+
+.uia-panel .gto-remove:hover,
+.uia-panel .gto-remove:focus-visible {
+    opacity: 1;
+}
+
+.uia-panel .gto-notice {
+    font-size: 0.85em;
+    padding: 0.4em 0.3em 0.15em;
+    opacity: 0.85;
+}
+
+.uia-panel .gto-notice > div + div {
+    margin-top: 0.3em;
+}
+
+/* --- Add-member popup (rendered inside SillyTavern's popup) ------------- */
+
+.gto-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    min-width: min(22em, 80vw);
+}
+
+.gto-picker .gto-picker-title {
+    margin: 0;
+}
+
+.gto-picker .gto-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    max-height: min(55vh, 30em);
+    overflow-y: auto;
+}
+
+.gto-picker .gto-picker-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    width: 100%;
+    padding: 0.35em 0.5em;
+    border: 1px solid transparent;
+    border-radius: 0.4em;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.gto-picker .gto-picker-item:hover,
+.gto-picker .gto-picker-item:focus-visible {
+    background-color: var(--SmartThemeChatTintColor, rgba(255, 255, 255, 0.08));
+    border-color: var(--SmartThemeBorderColor);
+    outline: none;
+}
+
+.gto-picker .gto-picker-item:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.gto-picker .gto-picker-add {
+    opacity: 0.6;
+}
+
+.gto-picker .gto-picker-empty {
+    opacity: 0.7;
+    padding: 0.5em 0;
+}
+
+/* --- "Everyone reply" footer -------------------------------------------- */
+
+.uia-panel .gto-footer {
+    display: flex;
+    justify-content: center;
+    padding: 0.35em 0.2em 0.15em;
+}
+
+.uia-panel .gto-run-all {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    width: 100%;
+    margin: 0;
+    padding: 0.35em 0.6em;
+    font-size: 0.9em;
+    white-space: nowrap;
+}
+
+.uia-panel .gto-run-all:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.uia-panel .gto-run-all.gto-running {
+    opacity: 1;
+    filter: none;
+    font-weight: bold;
+    color: var(--gto-danger);
+    border-color: var(--gto-danger);
+}
+
+/* --- Lorebook panel ------------------------------------------------------ */
+
+.uia-panel .gto-body {
+    position: relative;
+}
+
+.uia-panel .ulb-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.uia-panel .ulb-entry {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: 2.25em;
+    padding: 0.15em 0.25em;
+    border-radius: 0.4em;
+    border: 1px solid transparent;
+}
+
+.uia-panel .ulb-entry + .ulb-entry {
+    margin-top: 0.15em;
+}
+
+.uia-panel .ulb-branch {
+    opacity: 0.45;
+    margin-right: -0.1em;
+}
+
+.uia-panel .ulb-name {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.uia-panel .ulb-entry.ulb-has-children > .ulb-name {
+    font-weight: bold;
+}
+
+/* Own toggle off */
+.uia-panel .ulb-entry.ulb-off .ulb-name {
+    opacity: 0.5;
+}
+
+/* Held back by a parent: greyed out, toggle still shows its own state */
+.uia-panel .ulb-entry.ulb-blocked {
+    background: repeating-linear-gradient(-45deg, transparent 0 0.4em, rgba(128, 128, 128, 0.08) 0.4em 0.8em);
+}
+
+.uia-panel .ulb-entry.ulb-blocked .ulb-name,
+.uia-panel .ulb-entry.ulb-blocked .ulb-branch {
+    opacity: 0.35;
+    text-decoration: line-through;
+    text-decoration-color: rgba(128, 128, 128, 0.6);
+}
+
+.uia-panel .ulb-entry.ulb-blocked .ulb-toggle {
+    opacity: 0.35;
+    filter: grayscale(100%);
+}
+
+.uia-panel .ulb-entry.ulb-blocked .ulb-toggle:hover {
+    opacity: 0.6;
+}
+
+.uia-panel .ulb-open-entry {
+    font-size: 0.85em;
+    opacity: 0.45;
+}
+
+/* Dragging */
+.uia-panel .ulb-entry.ulb-dragging {
+    opacity: 0.45;
+    background-color: var(--SmartThemeChatTintColor, rgba(255, 255, 255, 0.08));
+    border-style: dashed;
+    border-color: var(--SmartThemeBorderColor);
+}
+
+.uia-panel .ulb-entry.ulb-drop-target {
+    border-color: var(--SmartThemeQuoteColor, #e18a24);
+    background-color: color-mix(in srgb, var(--SmartThemeQuoteColor, #e18a24) 22%, transparent);
+    box-shadow: 0 0 0.6em color-mix(in srgb, var(--SmartThemeQuoteColor, #e18a24) 55%, transparent);
+}
+
+.uia-panel .ulb-drop-line {
+    position: absolute;
+    right: 0.4em;
+    height: 0;
+    border-top: 2px solid var(--SmartThemeQuoteColor, #e18a24);
+    pointer-events: none;
+}
+
+.uia-panel .ulb-drop-line::before {
+    content: '';
+    position: absolute;
+    left: -0.3em;
+    top: -0.3em;
+    width: 0.45em;
+    height: 0.45em;
+    border-radius: 50%;
+    background: var(--SmartThemeQuoteColor, #e18a24);
+    transform: translateY(-1px);
+}
+
+.uia-panel .ulb-drop-line[hidden] {
+    display: none;
+}
+
+/* --- Settings drawer ---------------------------------------------------- */
+
+#uia_settings .uia-section + .uia-section {
+    margin-top: 0.75em;
+    padding-top: 0.5em;
+    border-top: 1px solid var(--SmartThemeBorderColor);
+}
+
+#uia_settings .uia-section-title {
+    margin: 0.25em 0;
+}
+
+#uia_settings .uia-scale-label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.4em;
+}
+
+#uia_settings .uia-scale {
+    width: 100%;
+}
+
+/* ======================================================================
+ * Story home page
+ * ==================================================================== */
+
+/* While the home page is up: hide SillyTavern's welcome panel, the assistant
+   greeting and the chat input. Nothing is removed. */
+body.uia-home-on #chat > :not(#uia_home) {
+    display: none !important;
+}
+
+body.uia-home-on #form_sheld {
+    display: none !important;
+}
+
+#uia_home {
+    --uia-home-scale: 1;
+    --uia-accent: var(--stf-accent);
+    --uia-card-width: 12.5em;
+    flex: 1 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.75em 1em 1.5em;
+    font-size: calc(var(--mainFontSize, 15px) * var(--uia-home-scale));
+    color: var(--SmartThemeBodyColor);
+}
+
+/* --- Header ------------------------------------------------------------- */
+
+#uia_home .uia-home-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em 0.8em;
+    padding: 0.5em 0 0.75em;
+    margin-bottom: 0.5em;
+    background: var(--SmartThemeBlurTintColor);
+    backdrop-filter: blur(var(--SmartThemeBlurStrength, 10px));
+    -webkit-backdrop-filter: blur(var(--SmartThemeBlurStrength, 10px));
+    border-bottom: 1px solid var(--SmartThemeBorderColor);
+}
+
+#uia_home .uia-home-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0;
+    font-size: 1.35em;
+}
+
+#uia_home .uia-search {
+    flex: 1 1 14em;
+    min-width: 10em;
+    max-width: 28em;
+    margin: 0;
+}
+
+#uia_home .uia-segmented {
+    display: inline-flex;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 0.5em;
+    overflow: hidden;
+}
+
+#uia_home .uia-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.35em 0.7em;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9em;
+    cursor: pointer;
+    opacity: 0.75;
+}
+
+#uia_home .uia-seg + .uia-seg {
+    border-left: 1px solid var(--SmartThemeBorderColor);
+}
+
+#uia_home .uia-seg:hover,
+#uia_home .uia-seg:focus-visible {
+    opacity: 1;
+    background: var(--SmartThemeChatTintColor, rgba(255, 255, 255, 0.06));
+}
+
+#uia_home .uia-seg.uia-on {
+    opacity: 1;
+    color: var(--uia-accent);
+    background: color-mix(in srgb, var(--uia-accent) 14%, transparent);
+}
+
+#uia_home .uia-home-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-left: auto;
+}
+
+#uia_home .uia-home-actions .menu_button {
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* --- Sections and grid -------------------------------------------------- */
+
+#uia_home .uia-section + .uia-section {
+    margin-top: 1.5em;
+}
+
+#uia_home .uia-section-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    margin: 0.25em 0 0.75em;
+}
+
+#uia_home .uia-section-head h3 {
+    margin: 0;
+    font-size: 1.1em;
+}
+
+#uia_home .uia-section-thumb {
+    width: 2em;
+    height: 2.6em;
+    border-radius: 0.3em;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-size: 0.7em;
+}
+
+#uia_home .uia-section-thumb .uia-cover-initials {
+    font-size: 1.1em;
+}
+
+#uia_home .uia-section-thumb .uia-cover-glyph {
+    display: none;
+}
+
+#uia_home .uia-count {
+    font-size: 0.8em;
+    padding: 0.05em 0.5em;
+    border-radius: 1em;
+    border: 1px solid var(--SmartThemeBorderColor);
+    opacity: 0.7;
+}
+
+#uia_home .uia-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--uia-card-width), 1fr));
+    gap: 1em;
+}
+
+/* --- Cards -------------------------------------------------------------- */
+
+#uia_home .uia-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 0.7em;
+    overflow: hidden;
+    border: 1px solid var(--SmartThemeBorderColor);
+    background: var(--SmartThemeBlurTintColor);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+#uia_home .uia-card:hover,
+#uia_home .uia-card:focus-visible {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--uia-accent) 60%, var(--SmartThemeBorderColor));
+    box-shadow: 0 0.4em 1.2em var(--SmartThemeShadowColor, rgba(0, 0, 0, 0.45));
+    outline: none;
+}
+
+#uia_home .uia-card.uia-pinned {
+    border-color: color-mix(in srgb, var(--uia-accent) 45%, var(--SmartThemeBorderColor));
+}
+
+#uia_home .uia-card-cover {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.uia-cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+}
+
+.uia-cover-tile {
+    --uia-hue: 210;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(circle at 30% 20%, hsl(var(--uia-hue) 55% 45% / 0.9), transparent 60%),
+        linear-gradient(160deg, hsl(var(--uia-hue) 45% 30%), hsl(calc(var(--uia-hue) + 40) 40% 14%));
+    color: hsl(var(--uia-hue) 70% 88%);
+}
+
+.uia-cover-initials {
+    font-size: 2.6em;
+    font-weight: bold;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0.06em 0.3em rgba(0, 0, 0, 0.45);
+}
+
+.uia-cover-glyph {
+    position: absolute;
+    right: 0.6em;
+    bottom: 0.5em;
+    opacity: 0.35;
+}
+
+#uia_home .uia-card-tools {
+    position: absolute;
+    top: 0.4em;
+    right: 0.4em;
+    display: flex;
+    gap: 0.25em;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+
+#uia_home .uia-card:hover .uia-card-tools,
+#uia_home .uia-card:focus-within .uia-card-tools {
+    opacity: 1;
+}
+
+#uia_home .uia-card-tools:has(.uia-card-pin.uia-on) {
+    opacity: 1;
+}
+
+#uia_home .uia-card:not(:hover):not(:focus-within) .uia-card-tools .uia-card-cover-btn {
+    visibility: hidden;
+}
+
+#uia_home .uia-card-btn,
+.uia-popover .uia-card-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9em;
+    height: 1.9em;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 0.85em;
+    cursor: pointer;
+}
+
+#uia_home .uia-section-head .uia-card-btn {
+    background: transparent;
+    color: inherit;
+    opacity: 0.65;
+}
+
+#uia_home .uia-card-btn:hover,
+#uia_home .uia-card-btn:focus-visible {
+    background: rgba(0, 0, 0, 0.8);
+    opacity: 1;
+}
+
+#uia_home .uia-section-head .uia-card-btn:hover {
+    background: var(--SmartThemeChatTintColor, rgba(255, 255, 255, 0.08));
+}
+
+#uia_home .uia-card-pin.uia-on {
+    color: var(--uia-accent);
+}
+
+/* Delete, then Hide: top-left of the cover, shown on hover */
+#uia_home .uia-card-corner {
+    position: absolute;
+    top: 0.4em;
+    left: 0.4em;
+    display: flex;
+    gap: 0.25em;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+
+#uia_home .uia-card:hover .uia-card-corner,
+#uia_home .uia-card:focus-within .uia-card-corner {
+    opacity: 1;
+}
+
+#uia_home .uia-card-delete,
+#uia_home .uia-card-hide {
+    transition: background-color 0.12s ease;
+}
+
+#uia_home .uia-card-hide.uia-on {
+    color: var(--uia-accent);
+}
+
+/* In the hidden view, covers are a little dimmed until hovered. */
+#uia_home .uia-hidden-story .uia-card-cover > :first-child {
+    opacity: 0.6;
+    transition: opacity 0.12s ease;
+}
+
+#uia_home .uia-hidden-story:hover .uia-card-cover > :first-child {
+    opacity: 1;
+}
+
+/* View hidden toggle in the header */
+#uia_home .uia-view-hidden {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.35em 0.7em;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 0.5em;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9em;
+    cursor: pointer;
+    opacity: 0.75;
+    white-space: nowrap;
+}
+
+#uia_home .uia-view-hidden:hover,
+#uia_home .uia-view-hidden:focus-visible {
+    opacity: 1;
+    background: var(--SmartThemeChatTintColor, rgba(255, 255, 255, 0.06));
+}
+
+#uia_home .uia-view-hidden.uia-on {
+    opacity: 1;
+    color: var(--uia-accent);
+    border-color: var(--uia-accent);
+    background: color-mix(in srgb, var(--uia-accent) 14%, transparent);
+}
+
+#uia_home .uia-card-delete:hover,
+#uia_home .uia-card-delete:focus-visible {
+    background: #b33a3a;
+}
+
+#uia_home .uia-branch-badge {
+    position: absolute;
+    left: 0.45em;
+    bottom: 0.45em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.15em 0.55em;
+    border-radius: 1em;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    font: inherit;
+    font-size: 0.8em;
+    cursor: pointer;
+}
+
+#uia_home .uia-branch-badge:hover,
+#uia_home .uia-branch-badge:focus-visible {
+    border-color: var(--uia-accent);
+}
+
+#uia_home .uia-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+    padding: 0.6em 0.7em 0.55em;
+    min-width: 0;
+    flex: 1;
+}
+
+#uia_home .uia-card-title {
+    font-weight: bold;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    cursor: text;
+    border-radius: 0.25em;
+}
+
+#uia_home .uia-card-title:hover,
+#uia_home .uia-card-title:focus-visible {
+    outline: 1px dashed color-mix(in srgb, var(--SmartThemeBodyColor) 40%, transparent);
+    outline-offset: 2px;
+}
+
+#uia_home .uia-title-pen {
+    margin-left: 0.35em;
+    font-size: 0.7em;
+    opacity: 0;
+    vertical-align: middle;
+}
+
+#uia_home .uia-card-title:hover .uia-title-pen,
+#uia_home .uia-card-title:focus-visible .uia-title-pen {
+    opacity: 0.6;
+}
+
+#uia_home .uia-card-title.uia-editing {
+    display: block;
+    overflow: visible;
+    outline: none;
+}
+
+#uia_home .uia-title-input {
+    width: 100%;
+    margin: 0;
+    font: inherit;
+    font-weight: bold;
+    padding: 0.15em 0.35em;
+}
+
+#uia_home .uia-card-sub {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    font-size: 0.8em;
+    opacity: 0.65;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#uia_home .uia-card-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35em;
+    min-width: 0;
+}
+
+.uia-book-chip {
+    --uia-hue: 210;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    max-width: 100%;
+    padding: 0.1em 0.55em;
+    border-radius: 1em;
+    font-size: 0.8em;
+    color: hsl(var(--uia-hue) 75% 82%);
+    background: hsl(var(--uia-hue) 45% 35% / 0.45);
+    border: 1px solid hsl(var(--uia-hue) 45% 55% / 0.55);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.uia-book-chip {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.uia-book-chip:hover,
+.uia-book-chip:focus-visible {
+    background: hsl(var(--uia-hue) 45% 40% / 0.7);
+    border-color: hsl(var(--uia-hue) 55% 65% / 0.9);
+    outline: none;
+}
+
+.uia-book-chip > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#uia_home .uia-owner {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-width: 0;
+    font-size: 0.8em;
+    opacity: 0.7;
+}
+
+#uia_home .uia-owner > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#uia_home .uia-owner-avatar {
+    width: 1.4em !important;
+    height: 1.4em !important;
+    min-width: 1.4em;
+    border-radius: 50%;
+    object-fit: cover;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+#uia_home .uia-owner-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#uia_home .uia-card-excerpt {
+    margin: 0;
+    font-size: 0.82em;
+    line-height: 1.35;
+    opacity: 0.7;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+#uia_home .uia-card-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5em;
+    margin-top: auto;
+    padding-top: 0.2em;
+    font-size: 0.75em;
+    opacity: 0.55;
+}
+
+/* --- Empty state and footer -------------------------------------------- */
+
+#uia_home .uia-empty {
+    padding: 3em 1em;
+    text-align: center;
+    opacity: 0.8;
+}
+
+#uia_home .uia-home-foot {
+    margin: 1.5em 0 0;
+    font-size: 0.8em;
+    text-align: center;
+    opacity: 0.5;
+}
+
+.uia-muted {
+    opacity: 0.7;
+}
+
+/* --- Popovers (card menu, versions) ------------------------------------ */
+
+.uia-popover {
+    --uia-home-scale: 1;
+    position: fixed;
+    z-index: 3100;
+    min-width: 12em;
+    max-width: min(24em, calc(100vw - 16px));
+    max-height: min(60vh, 32em);
+    overflow-y: auto;
+    padding: 0.3em;
+    font-size: calc(var(--mainFontSize, 15px) * 0.95 * var(--uia-home-scale));
+    color: var(--SmartThemeBodyColor);
+    background: var(--SmartThemeBlurTintColor);
+    backdrop-filter: blur(var(--SmartThemeBlurStrength, 10px));
+    -webkit-backdrop-filter: blur(var(--SmartThemeBlurStrength, 10px));
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 0.6em;
+    box-shadow: 0 0.4em 1.4em var(--SmartThemeShadowColor, rgba(0, 0, 0, 0.5));
+}
+
+.uia-popover .uia-popover-title {
+    padding: 0.3em 0.6em 0.4em;
+    font-size: 0.85em;
+    opacity: 0.65;
+}
+
+.uia-popover .uia-menu-item,
+.uia-popover .uia-branch-item {
+    display: flex;
+    width: 100%;
+    gap: 0.6em;
+    padding: 0.45em 0.6em;
+    border: none;
+    border-radius: 0.4em;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.uia-popover .uia-menu-item {
+    align-items: center;
+}
+
+.uia-popover .uia-menu-item > i {
+    width: 1.1em;
+    text-align: center;
+    opacity: 0.75;
+}
+
+.uia-popover .uia-branch-item {
+    flex-direction: column;
+    gap: 0.15em;
+}
+
+.uia-popover .uia-menu-item:hover,
+.uia-popover .uia-menu-item:focus-visible,
+.uia-popover .uia-branch-item:hover,
+.uia-popover .uia-branch-item:focus-visible {
+    background: var(--SmartThemeChatTintColor, rgba(255, 255, 255, 0.08));
+    outline: none;
+}
+
+.uia-popover .uia-menu-sep {
+    height: 1px;
+    margin: 0.25em 0.4em;
+    background: var(--SmartThemeBorderColor);
+}
+
+.uia-popover .uia-danger,
+.uia-dialog .uia-danger {
+    color: #e06c6c;
+}
+
+.uia-popover .uia-branch-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    font-weight: bold;
+}
+
+.uia-popover .uia-branch-meta {
+    font-size: 0.8em;
+    opacity: 0.6;
+}
+
+.uia-popover .uia-branch-excerpt {
+    font-size: 0.8em;
+    opacity: 0.7;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.uia-popover .uia-tag {
+    font-size: 0.7em;
+    font-weight: normal;
+    padding: 0 0.45em;
+    border-radius: 1em;
+    border: 1px solid var(--SmartThemeBorderColor);
+    opacity: 0.8;
+}
+
+/* --- Cover dialogs (inside SillyTavern popups) -------------------------- */
+
+.uia-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7em;
+    text-align: left;
+}
+
+.uia-dialog h3 {
+    margin: 0;
+}
+
+.uia-dialog .uia-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    min-width: 0;
+    flex: 1;
+}
+
+.uia-dialog .uia-field > span {
+    font-size: 0.85em;
+    opacity: 0.8;
+}
+
+.uia-dialog .uia-field-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+}
+
+.uia-dialog .uia-field-row .uia-field {
+    flex: 1 1 10em;
+}
+
+.uia-dialog .text_pole {
+    margin: 0;
+}
+
+.uia-dialog .uia-button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em;
+}
+
+.uia-dialog .uia-button-row .menu_button {
+    margin: 0;
+}
+
+.uia-dialog .uia-primary {
+    border-color: var(--SmartThemeQuoteColor, #e18a24);
+    color: var(--SmartThemeQuoteColor, #e18a24);
+}
+
+.uia-dialog .uia-warning {
+    color: var(--warning, #e0a030);
+}
+
+.uia-dialog .uia-prompt-area {
+    resize: vertical;
+    min-height: 6em;
+}
+
+.uia-dialog .uia-status:empty {
+    display: none;
+}
+
+.uia-dialog .uia-status[data-type="error"] { color: #e06c6c; }
+.uia-dialog .uia-status[data-type="warn"] { color: var(--warning, #e0a030); }
+.uia-dialog .uia-status[data-type="ok"] { color: var(--SmartThemeQuoteColor, #e18a24); }
+
+.uia-dialog .uia-cover-preview,
+.uia-dialog .uia-cover-current {
+    display: block;
+    max-width: 100%;
+    max-height: 55vh;
+    margin: 0 auto;
+    border-radius: 0.5em;
+    border: 1px solid var(--SmartThemeBorderColor);
+}
+
+.uia-dialog .uia-cover-preview[hidden] {
+    display: none;
+}
+
+.uia-dialog .uia-more summary {
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+.uia-dialog .uia-more .uia-field-row {
+    margin-top: 0.5em;
+}
+
+.uia-dialog .uia-image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7em, 1fr));
+    gap: 0.5em;
+    max-height: 55vh;
+    overflow-y: auto;
+}
+
+.uia-dialog .uia-image-pick {
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 0.4em;
+    background: rgba(0, 0, 0, 0.2);
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.uia-dialog .uia-image-pick:hover,
+.uia-dialog .uia-image-pick:focus-visible {
+    border-color: var(--SmartThemeQuoteColor, #e18a24);
+    outline: none;
+}
+
+.uia-dialog .uia-image-pick img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* --- Narrow screens ----------------------------------------------------- */
+
+@media (max-width: 700px) {
+    #uia_home {
+        --uia-card-width: 9.5em;
+        padding: 0.5em 0.6em 1em;
+    }
+
+    #uia_home .uia-home-actions {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    #uia_home .uia-home-actions .menu_button span,
+    #uia_home .uia-view-hidden span,
+    #uia_home .uia-seg span {
+        display: none;
+    }
+
+    #uia_home .uia-card-tools,
+    #uia_home .uia-card-delete {
+        opacity: 1;
+    }
+
+    #uia_home .uia-card:not(:hover):not(:focus-within) .uia-card-tools .uia-card-cover-btn {
+        visibility: visible;
+    }
+}
+
+@media (hover: none) {
+    #uia_home .uia-card-tools,
+    #uia_home .uia-card-delete {
+        opacity: 1;
+    }
+
+    #uia_home .uia-card:not(:hover):not(:focus-within) .uia-card-tools .uia-card-cover-btn {
+        visibility: visible;
+    }
+}
+
+/* --- Cover generator ------------------------------------------------------ */
+
+.uia-dialog .uia-more > summary {
+    cursor: pointer;
+}
+
+.uia-dialog .uia-gen-title {
+    padding-right: 3em;
+}
+
+/* --- Steady scrollbars ---------------------------------------------------
+ * A scrolling popup whose content is right at the edge can flicker: the
+ * scrollbar appears, the text wraps narrower and gets shorter, the scrollbar
+ * goes, and so on, fastest while text streams in. Reserving the scrollbar's
+ * space stops that. Covers UI Additions' popups and any popup with an
+ * picture workbench (for example Toolbox's Picture tool). */
+.popup.vertical_scrolling_dialogue_popup:has(.uia-dialog) .popup-content,
+.popup.vertical_scrolling_dialogue_popup:has(.ik-workbench) .popup-content,
+.popup:has(.uia-dialog) .popup-content,
+.uia-panel .gto-body {
+    scrollbar-gutter: stable;
+}
+
+/* ======================================================================
+ * Character list (sidebar)
+ * ==================================================================== */
+
+.uia-hidden {
+    display: none !important;
+}
+
+body.uia-hide-groups #rm_print_characters_block .group_select,
+body.uia-hide-groups .rm_tag_filter .tag.filterByGroups {
+    display: none !important;
+}
+
+/* No pages: hide only the page controls; the grid and bulk-edit buttons stay. */
+body.uia-no-paging #rm_print_characters_pagination .paginationjs {
+    display: none !important;
+}
+
+body.uia-no-paging #rm_print_characters_pagination {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+}
+
+/* Fill the rest of the toolbar row (SillyTavern gives it width: 100%, which would wrap it). */
+#rm_print_characters_pagination #character_search_bar.uia-search-in-toolbar {
+    flex: 1 1 0;
+    width: auto !important;
+    min-width: 6em;
+    margin: 0;
+    order: 99;
+}
+
+/* ======================================================================
+ * Character pop-up editor
+ * ==================================================================== */
+
+.uia-ce {
+    gap: 0.6em;
+}
+
+.uia-ce .uia-ce-head {
+    display: flex;
+    gap: 0.9em;
+    align-items: flex-start;
+    padding-right: 3em; /* clear of the grab bar */
+}
+
+.uia-ce .uia-ce-avatar-btn {
+    position: relative;
+    flex-shrink: 0;
+    width: 5.5em;
+    height: 7.3em;
+    padding: 0;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 0.6em;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+}
+
+.uia-ce .uia-ce-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.uia-ce .uia-ce-avatar-hint {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 0.25em;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 0.8em;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+
+.uia-ce .uia-ce-avatar-btn:hover .uia-ce-avatar-hint,
+.uia-ce .uia-ce-avatar-btn:focus-visible .uia-ce-avatar-hint {
+    opacity: 1;
+}
+
+.uia-ce .uia-ce-head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+    min-width: 0;
+    flex: 1;
+}
+
+.uia-ce-fav {
+    border: none;
+    background: none;
+    color: inherit;
+    opacity: 0.4;
+    cursor: pointer;
+    font-size: 0.9em;
+}
+
+.uia-ce-fav.uia-on {
+    opacity: 1;
+    color: gold;
+}
+
+.uia-ce .uia-ce-file {
+    font-size: 0.8em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.uia-ce .uia-ce-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em;
+    align-items: center;
+}
+
+.uia-ce .uia-ce-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    padding: 0.05em 0.25em 0.05em 0.55em;
+    border-radius: 1em;
+    border: 1px solid var(--SmartThemeBorderColor);
+    background: var(--SmartThemeChatTintColor, rgba(255, 255, 255, 0.06));
+    font-size: 0.8em;
+}
+
+.uia-ce .uia-ce-tag-x {
+    border: none;
+    background: none;
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+    padding: 0 0.2em;
+}
+
+.uia-ce .uia-ce-tag-x:hover {
+    opacity: 1;
+}
+
+.uia-ce .uia-ce-tag-add {
+    width: auto;
+    min-width: 0;
+    padding: 0.05em 0.4em;
+    font-size: 0.8em;
+    margin: 0;
+}
+
+.uia-ce .uia-ce-actions .uia-dirty {
+    box-shadow: 0 0 0 1px var(--SmartThemeQuoteColor, #e18a24);
+}
+
+.uia-ce .uia-ce-lock {
+    padding: 0.5em 0.7em;
+    border: 1px solid currentColor;
+    border-radius: 0.4em;
+}
+
+.uia-ce .uia-ce-lock[hidden] {
+    display: none;
+}
+
+.uia-ce .uia-ce-section {
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 0.5em;
+    padding: 0.35em 0.7em;
+}
+
+.uia-ce .uia-ce-section > summary {
+    cursor: pointer;
+    font-weight: bold;
+    padding: 0.2em 0;
+}
+
+.uia-ce .uia-ce-section-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    padding: 0.4em 0 0.3em;
+}
+
+.uia-ce .uia-ce-text {
+    width: 100%;
+    resize: vertical;
+    margin: 0;
+    font-family: inherit;
+}
+
+.uia-ce .uia-ce-sub {
+    font-weight: bold;
+    font-size: 0.9em;
+    opacity: 0.8;
+    margin-top: 0.3em;
+}
+
+.uia-ce .uia-ce-greetings {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    align-items: flex-start;
+}
+
+.uia-ce .uia-ce-greeting {
+    width: 100%;
+}
+
+.uia-ce .uia-ce-greeting-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9em;
+    margin-bottom: 0.2em;
+}
+
+.uia-ce input[type="range"] {
+    width: 100%;
+}
+
+.uia-dialog .uia-status[data-type="busy"] {
+    opacity: 0.8;
+}
+
+/* ======================================================================
+ * Home page: clickable characters, group members, section people
+ * ==================================================================== */
+
+#uia_home .uia-char-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    border-radius: 1em;
+}
+
+#uia_home .uia-char-link > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#uia_home .uia-char-link:hover > span,
+#uia_home .uia-char-link:focus-visible > span {
+    text-decoration: underline;
+}
+
+#uia_home .uia-char-link:hover .uia-owner-avatar,
+#uia_home .uia-char-link:focus-visible .uia-owner-avatar {
+    box-shadow: 0 0 0 2px var(--uia-accent);
+}
+
+#uia_home .uia-char-link:focus-visible {
+    outline: none;
+}
+
+#uia_home .uia-owner-group {
+    flex-wrap: wrap;
+}
+
+#uia_home .uia-owner-icon {
+    opacity: 0.7;
+}
+
+#uia_home .uia-owner-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+#uia_home .uia-member-row {
+    display: inline-flex;
+    align-items: center;
+}
+
+#uia_home .uia-member + .uia-member {
+    margin-left: -0.3em;
+}
+
+#uia_home .uia-member .uia-owner-avatar {
+    border: 1px solid var(--SmartThemeBlurTintColor);
+}
+
+#uia_home .uia-more-members {
+    margin-left: 0.25em;
+    font-size: 0.9em;
+}
+
+#uia_home .uia-section-people {
+    display: inline-flex;
+    align-items: center;
+    font-size: 1.4em;
+}
+
+#uia_home .uia-section-person + .uia-section-person {
+    margin-left: -0.35em;
+}
+
+/* Turn-order panel: avatar opens the character editor */
+.uia-panel .gto-avatar-link {
+    cursor: pointer;
+}
+
+.uia-panel .gto-avatar-link:hover {
+    box-shadow: 0 0 0 2px var(--SmartThemeQuoteColor, #e18a24);
+}
+
+/* ======================================================================
+ * Wand menu tabs
+ * ==================================================================== */
+
+#extensionsMenu.uia-wand-core > [data-uia-wand="ext"],
+#extensionsMenu.uia-wand-ext > [data-uia-wand="core"] {
+    display: none !important;
+}
+
+#extensionsMenu > .uia-wand-tabs {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    gap: 0;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--SmartThemeBorderColor);
+    background: var(--SmartThemeBlurTintColor);
+}
+
+#extensionsMenu > .uia-wand-tabs[hidden] {
+    display: none;
+}
+
+#extensionsMenu .uia-wand-tab {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    padding: 0.35em 0.6em;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0.3em 0.3em 0 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    opacity: 0.65;
+    white-space: nowrap;
+}
+
+#extensionsMenu .uia-wand-tab:hover,
+#extensionsMenu .uia-wand-tab:focus-visible {
+    opacity: 1;
+    background: var(--SmartThemeChatTintColor, rgba(255, 255, 255, 0.06));
+    outline: none;
+}
+
+#extensionsMenu .uia-wand-tab.uia-on {
+    opacity: 1;
+    border-bottom-color: var(--SmartThemeQuoteColor, #e18a24);
+}
+
+#extensionsMenu .uia-wand-count {
+    font-size: 0.75em;
+    min-width: 1.4em;
+    padding: 0 0.4em;
+    border-radius: 1em;
+    border: 1px solid var(--SmartThemeBorderColor);
+    opacity: 0.8;
+}
+/* Input-bar button: sized by the Extension Framework's slot right of the wand. */
+#separate_continue_bar_button {
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+}
+
+#separate_continue_bar_button:hover,
+#separate_continue_bar_button:focus-visible {
+    opacity: 1;
+}
+
+.separate-continue-busy {
+    opacity: 0.35 !important;
+    pointer-events: none;
+}
+
+
+/* Drawer: note when the separate TTS Player Bar extension is still installed */
+#uia_settings .uia-tts-stand-aside {
+    display: block;
+    margin: 0.25em 0 0.5em;
+}
+
+#uia_settings .uia-tts-stand-aside[hidden],
+#uia_settings .uia-ca-cte-warning[hidden] {
+    display: none;
+}
+
+#uia_settings .uia-section small {
+    display: block;
+    margin: 0.1em 0 0.4em;
+}
+
+#uia_settings .uia-warning {
+    color: var(--warning, #e0a030);
+}
+
+
+/* ===================================================================== */
+/* TTS player bar (formerly the TTS Player Bar extension)                */
+/* ===================================================================== */
+
+/* Everything inside the bar is sized in em, so --tts-pb-scale scales it all. */
+#tts_player_bar {
+    --tts-pb-scale: 1;
+    --tts-pb-accent: var(--stf-accent);
+    --tts-pb-track: var(--stf-border);
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0 0 5px 0;
+    padding: 0.25em 0.6em;
+    box-sizing: border-box;
+    width: 100%;
+    color: var(--SmartThemeBodyColor);
+    background-color: var(--SmartThemeBlurTintColor);
+    backdrop-filter: blur(calc(var(--SmartThemeBlurStrength, 0) * 1px));
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 0.7em;
+    font-size: calc(var(--mainFontSize, 15px) * 0.9 * var(--tts-pb-scale));
+    line-height: 1;
+    position: relative;
+}
+
+#tts_player_bar.tts-pb--hidden {
+    display: none;
+}
+
+#tts_player_bar button {
+    font: inherit;
+    color: inherit;
+    margin: 0;
+}
+
+#tts_player_bar .tts-pb-btn {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9em;
+    height: 1.9em;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.15s, background-color 0.15s;
+}
+
+#tts_player_bar .tts-pb-btn:not(:disabled):hover,
+#tts_player_bar .tts-pb-btn:not(:disabled):focus-visible {
+    opacity: 1;
+    background-color: var(--white30a, rgba(255, 255, 255, 0.15));
+}
+
+#tts_player_bar .tts-pb-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+#tts_player_bar .tts-pb-listbtn.tts-pb-active {
+    opacity: 1;
+    color: var(--tts-pb-accent);
+}
+
+#tts_player_bar .tts-pb-latest.tts-pb-busy {
+    opacity: 1;
+    color: var(--tts-pb-accent);
+}
+
+#tts_player_bar .tts-pb-auto {
+    flex: 0 0 auto;
+    height: 1.9em;
+    padding: 0 0.7em;
+    font-size: 0.85em;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    background: none;
+    border: 1px solid var(--tts-pb-track);
+    border-radius: 1em;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.15s, background-color 0.15s, border-color 0.15s;
+}
+
+#tts_player_bar .tts-pb-auto:hover,
+#tts_player_bar .tts-pb-auto:focus-visible {
+    opacity: 1;
+}
+
+#tts_player_bar .tts-pb-auto.tts-pb-active {
+    opacity: 1;
+    border-color: var(--tts-pb-accent);
+    background-color: color-mix(in srgb, var(--tts-pb-accent) 30%, transparent);
+}
+
+#tts_player_bar .tts-pb-time {
+    flex: 0 0 auto;
+    min-width: 2.8em;
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+}
+
+#tts_player_bar.tts-pb--empty .tts-pb-time {
+    opacity: 0.4;
+}
+
+/* Sliders: custom-drawn so they scale with the bar. */
+#tts_player_bar input[type="range"] {
+    --tts-pb-fill: 0%;
+    -webkit-appearance: none;
+    appearance: none;
+    font-size: inherit;
+    height: 1.2em;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+#tts_player_bar input[type="range"]:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+#tts_player_bar input[type="range"]::-webkit-slider-runnable-track {
+    height: 0.3em;
+    border-radius: 0.15em;
+    background: linear-gradient(to right,
+        var(--tts-pb-accent) var(--tts-pb-fill),
+        var(--tts-pb-track) var(--tts-pb-fill));
+}
+
+#tts_player_bar input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 0.9em;
+    height: 0.9em;
+    margin-top: -0.3em;
+    border: none;
+    border-radius: 50%;
+    background: var(--tts-pb-accent);
+}
+
+#tts_player_bar input[type="range"]::-moz-range-track {
+    height: 0.3em;
+    border-radius: 0.15em;
+    background: var(--tts-pb-track);
+}
+
+#tts_player_bar input[type="range"]::-moz-range-progress {
+    height: 0.3em;
+    border-radius: 0.15em;
+    background: var(--tts-pb-accent);
+}
+
+#tts_player_bar input[type="range"]::-moz-range-thumb {
+    width: 0.9em;
+    height: 0.9em;
+    border: none;
+    border-radius: 50%;
+    background: var(--tts-pb-accent);
+}
+
+#tts_player_bar .tts-pb-seek {
+    flex: 1 1 auto;
+    min-width: 5em;
+}
+
+#tts_player_bar .tts-pb-volume {
+    flex: 0 0 6em;
+    width: 6em;
+}
+
+/* Stored clips list (opens above the bar) */
+#tts_player_bar .tts-pb-list {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 4px);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    max-height: 20em;
+    box-sizing: border-box;
+    padding: 0.4em;
+    color: var(--SmartThemeBodyColor);
+    background-color: var(--SmartThemeBlurTintColor, #222);
+    backdrop-filter: blur(calc(var(--SmartThemeBlurStrength, 0) * 1px));
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 0.7em;
+    box-shadow: 0 0.3em 1em rgba(0, 0, 0, 0.35);
+}
+
+#tts_player_bar .tts-pb-list[hidden] {
+    display: none;
+}
+
+#tts_player_bar .tts-pb-list-title {
+    flex: 0 0 auto;
+    padding: 0.2em 0.4em 0.5em;
+    font-weight: 600;
+    opacity: 0.8;
+}
+
+#tts_player_bar .tts-pb-list-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+}
+
+#tts_player_bar .tts-pb-list-empty {
+    padding: 0.6em 0.4em;
+    opacity: 0.6;
+}
+
+#tts_player_bar .tts-pb-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6em;
+    width: 100%;
+    padding: 0.45em 0.5em;
+    text-align: left;
+    line-height: 1.25;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 0.5em;
+    cursor: pointer;
+}
+
+#tts_player_bar .tts-pb-row:hover,
+#tts_player_bar .tts-pb-row:focus-visible {
+    background-color: var(--white30a, rgba(255, 255, 255, 0.1));
+}
+
+#tts_player_bar .tts-pb-row--current {
+    border-color: var(--tts-pb-accent);
+    background-color: color-mix(in srgb, var(--tts-pb-accent) 18%, transparent);
+}
+
+#tts_player_bar .tts-pb-row-num {
+    flex: 0 0 1.6em;
+    text-align: right;
+    opacity: 0.5;
+    font-variant-numeric: tabular-nums;
+}
+
+#tts_player_bar .tts-pb-row-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+}
+
+#tts_player_bar .tts-pb-row-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+}
+
+#tts_player_bar .tts-pb-row-dur {
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+}
+
+#tts_player_bar .tts-pb-row-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.75;
+}
+
+/* A clip read aloud from an extension's window (not a chat message). */
+#tts_player_bar .tts-pb-row-tag {
+    font-weight: normal;
+    font-size: 0.8em;
+    opacity: 0.7;
+}
+
+/* The lorebook's name switches between the chat's lorebooks. */
+.uia-panel .ulb-book {
+    /* Only the name and its arrow open the menu; the rest of the header drags. */
+    flex: 0 1 auto;
+    margin-right: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: bold;
+    text-align: left;
+    cursor: pointer;
+}
+
+.uia-panel .ulb-book:disabled {
+    cursor: inherit;
+}
+
+.uia-panel .ulb-book-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.uia-panel .ulb-book-caret {
+    flex: none;
+    font-size: 0.8em;
+    opacity: 0.7;
+}
+
+.uia-panel .ulb-book:not(:disabled):hover .ulb-book-caret {
+    opacity: 1;
+}
+
+/* ---- Persona list ---- */
+body.uia-persona-one-list #persona_pagination_container {
+    display: none !important;
+}
+
+/* Pop-up mode: the details column lives in the persona pop-up instead. */
+body.uia-persona-popup-mode #persona-management-block .persona_management_right_column {
+    display: none !important;
+}
+
+.uia-persona-pop .persona_management_current_persona {
+    margin-top: 0.4em;
+}
+
+.uia-persona-pop-global {
+    margin-top: 0.8em;
+}
+
+.uia-persona-pop-global > summary {
+    cursor: pointer;
+    opacity: 0.85;
+}
+
+/* ---- Lorebook cover art button in the World Info editor ---- */
+.uia-world-cover-btn[hidden] {
+    display: none !important;
+}
+
+/* Character actions (the framework's), e.g. the Toolbox's Tool Response. */
+.uia-panel .gto-icon-btn.gto-char-action {
+    opacity: 0.35;
+}
+.uia-panel .gto-icon-btn.gto-char-action.stf-char-action--set {
+    opacity: 0.75;
+}
+.uia-panel .gto-icon-btn.gto-char-action.stf-char-action--on {
+    opacity: 1;
+    color: var(--SmartThemeQuoteColor, #e18a24);
+}
+.uia-panel .gto-icon-btn.gto-char-action:hover,
+.uia-panel .gto-icon-btn.gto-char-action:focus-visible {
+    opacity: 1;
+}
+.uia-ce .uia-ce-char-actions {
+    display: contents;
+}
+.uia-ce .stf-char-action.menu_button {
+    opacity: 1;
+}
+.uia-ce .stf-char-action.stf-char-action--on {
+    color: var(--SmartThemeQuoteColor, #e18a24);
+}
